@@ -115,11 +115,3 @@ Fichiers joints autorisés : pdf, doc(x), xls(x), csv, ppt(x), txt, png, jpg —
 | Pas d'interlocuteur dans la messagerie | Aucun compte du rôle opposé n'est actif. |
 | Jours de l'EDT mal triés | Jours gérés : Dimanche → Jeudi ; le tri SQL de `edt.php` est basé sur Lundi → Samedi. |
 
----
-
-## 7. Sécurité — à faire avant mise en production
-
-- Supprimer `api/install_v2.php`.
-- Changer les mots de passe par défaut et ceux de la base de données.
-- Restreindre `Access-Control-Allow-Origin: *` dans les fichiers `api/*.php` à votre domaine.
-- Activer HTTPS et sauvegarder régulièrement la base.
