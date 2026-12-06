@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduLycée — Tableau de bord Directeur</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="dashboard.css">
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="logo-area">
+        <div class="logo-ball">🎓</div>
+        <div><div class="logo-text">Edu<span>Lycée</span></div><div class="logo-sub">Directeur</div></div>
+    </div>
+    <div class="nav-section">
+        <div class="nav-label">Accueil</div>
+        <div class="nav-item active" onclick="page('overview',this)">
+            <svg viewBox="0 0 24 24"><path d="M13 3V9H21V3M13 21H21V11H13M3 21H11V15H3M3 13H11V3H3V13Z"/></svg><span>Tableau de bord</span>
+        </div>
+    </div>
+    <div class="nav-section" data-wf="1"><div class="nav-label">Pilotage</div><div class="nav-item" onclick="page('validations',this)"><span style="font-size:15px;width:20px;text-align:center">✅</span><span>Validations</span></div><div class="nav-item" onclick="page('missions',this)"><span style="font-size:15px;width:20px;text-align:center">📋</span><span>Missions</span></div><div class="nav-item" onclick="page('messagerie',this)"><span style="font-size:15px;width:20px;text-align:center">💬</span><span>Messagerie</span><span class="wf-nbadge" id="wfMsgBadge"></span></div></div>
+    <div class="nav-section">
+        <div class="nav-label">Comptes</div>
+        <div class="nav-item" onclick="page('secretaires',this)">
+            <svg viewBox="0 0 24 24"><path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M12,18H8V16H12V18M16,14H8V12H16V14M13,9V3.5L18.5,9H13Z"/></svg><span>Secrétariat</span>
+        </div>
+        <div class="nav-item" onclick="page('profs',this)">
+            <svg viewBox="0 0 24 24"><path d="M12 3L1 9L12 15L21 10.09V17H23V9M5 13.18V17.18L12 21L19 17.18V13.18L12 17L5 13.18Z"/></svg><span>Professeurs</span>
+        </div>
+        <div class="nav-item" onclick="page('eleves',this)">
+            <svg viewBox="0 0 24 24"><path d="M16,13C15.71,13 15.38,13 15.03,13.05C16.19,13.89 17,15 17,16.5V19H23V16.5C23,14.17 18.33,13 16,13M8,13C5.67,13 1,14.17 1,16.5V19H15V16.5C15,14.17 10.33,13 8,13M8,11A3,3 0 0,0 11,8A3,3 0 0,0 8,5A3,3 0 0,0 5,8A3,3 0 0,0 8,11M16,11A3,3 0 0,0 19,8A3,3 0 0,0 16,5A3,3 0 0,0 13,8A3,3 0 0,0 16,11Z"/></svg><span>Élèves</span>
+        </div>
+    </div>
+    <div class="nav-section">
+        <div class="nav-label">Organisation</div>
+        <div class="nav-item" onclick="page('classes',this)">
+            <svg viewBox="0 0 24 24"><path d="M12,3L1,9L12,15L21,10.09V17H23V9M5,13.18V17.18L12,21L19,17.18V13.18L12,17L5,13.18Z"/></svg><span>Classes</span>
+        </div>
+        <div class="nav-item" onclick="page('edt',this)">
+            <svg viewBox="0 0 24 24"><path d="M19,3H18V1H16V3H8V1H6V3H5C3.89,3 3,3.9 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5A2,2 0 0,0 19,3M19,19H5V8H19V19Z"/></svg><span>Emplois du temps</span>
+        </div>
+        <div class="nav-item" onclick="page('matieres',this)">
+            <svg viewBox="0 0 24 24"><path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"/></svg><span>Matières</span>
+        </div>
+    </div>
+    <div class="sidebar-bottom">
+        <div class="user-mini">
+            <div class="avatar-sm">DR</div>
+            <div><div style="font-size:12.5px;font-weight:600;color:var(--text)">Directeur</div><div style="font-size:10px;color:var(--purple)">Administrateur</div></div>
+        </div>
+    </div>
+</aside>
+
+<main class="main">
+    <div class="topbar">
+        <h2 id="pageTitle">Tableau de bord</h2>
+        <div class="topbar-right">
+            <div class="icon-btn wf-bell" id="wfBell" title="Notifications" onclick="WF.toggleBell()"><span style="font-size:16px">🔔</span><span class="wf-badge" id="wfBadge">0</span></div>
+
+            <div class="icon-btn" onclick="toggleTheme()"><svg viewBox="0 0 24 24"><path d="M17.75,4.09L15.22,6.03L16.13,9.09L13.5,7.28L10.87,9.09L11.78,6.03L9.25,4.09L12.44,4L13.5,1L14.56,4L17.75,4.09M21.25,11L19.61,12.25L20.2,14.23L18.5,13.06L16.8,14.23L17.39,12.25L15.75,11L17.81,10.95L18.5,9L19.19,10.95L21.25,11M18.97,15.95C19.8,15.87 20.69,17.05 20.16,17.8C19.84,18.25 19.5,18.67 19.08,19.07C15.17,23 8.84,23 4.94,19.07C1.03,15.17 1.03,8.83 4.94,4.93C5.34,4.53 5.76,4.17 6.21,3.85C6.96,3.32 8.14,4.21 8.06,5.04C7.79,7.9 8.75,10.87 10.95,13.06C13.14,15.26 16.1,16.22 18.97,15.95M17.33,17.97C14.5,17.81 11.7,16.64 9.53,14.5C7.36,12.31 6.2,9.5 6.04,6.68C3.23,9.82 3.34,14.64 6.35,17.66C9.37,20.67 14.19,20.78 17.33,17.97Z"/></svg></div>
+            <div class="icon-btn" onclick="logout()"><svg viewBox="0 0 24 24"><path d="M16,17V14H9V10H16V7L21,12L16,17M14,2A2,2 0 0,1 16,4V6H14V4H5V20H14V18H16V20A2,2 0 0,1 14,22H5A2,2 0 0,1 3,20V4A2,2 0 0,1 5,2H14Z"/></svg></div>
+        </div>
+    </div>
+
+    
+    <div class="page active" id="page-overview">
+        <div class="stats-grid">
+            <div class="stat-card sc1"><div class="si"><svg viewBox="0 0 24 24"><path d="M12 3L1 9L12 15L21 10.09V17H23V9M5 13.18V17.18L12 21L19 17.18V13.18L12 17L5 13.18Z"/></svg></div><div class="stat-lbl">Professeurs</div><div class="stat-val" id="countProfs">—</div><div class="stat-sub">Comptes actifs</div></div>
+            <div class="stat-card sc2"><div class="si"><svg viewBox="0 0 24 24"><path d="M16,13C15.71,13 15.38,13 15.03,13.05C16.19,13.89 17,15 17,16.5V19H23V16.5C23,14.17 18.33,13 16,13M8,13C5.67,13 1,14.17 1,16.5V19H15V16.5C15,14.17 10.33,13 8,13M8,11A3,3 0 0,0 11,8A3,3 0 0,0 8,5A3,3 0 0,0 5,8A3,3 0 0,0 8,11M16,11A3,3 0 0,0 19,8A3,3 0 0,0 16,5A3,3 0 0,0 13,8A3,3 0 0,0 16,11Z"/></svg></div><div class="stat-lbl">Élèves</div><div class="stat-val" id="countEleves">—</div><div class="stat-sub">Inscrits</div></div>
+            <div class="stat-card sc3"><div class="si"><svg viewBox="0 0 24 24"><path d="M12,3L1,9L12,15L21,10.09V17H23V9M5,13.18V17.18L12,21L19,17.18V13.18L12,17L5,13.18Z"/></svg></div><div class="stat-lbl">Classes</div><div class="stat-val" id="countClasses">—</div><div class="stat-sub">Cette année</div></div>
+            <div class="stat-card sc4"><div class="si"><svg viewBox="0 0 24 24"><path d="M19,3H18V1H16V3H8V1H6V3H5C3.89,3 3,3.9 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5A2,2 0 0,0 19,3M19,19H5V8H19V19Z"/></svg></div><div class="stat-lbl">Créneaux EDT</div><div class="stat-val" id="countEdt">—</div><div class="stat-sub">Planifiés</div></div>
+        </div>
+        <div class="card">
+            <div class="card-title">Accès rapide</div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+                <button class="btn btn-primary" onclick="page('missions',null)" style="background:linear-gradient(135deg,#9b6cf0,#5b8def)">📋 Missions du secrétariat</button>
+                <button class="btn btn-primary" onclick="page('validations',null)" style="background:linear-gradient(135deg,#e0902a,#f0b860)">✅ Validations</button>
+                <button class="btn btn-primary" onclick="page('messagerie',null)" style="background:linear-gradient(135deg,#2fb67c,#7ee0b4)">💬 Messagerie</button>
+                <button class="btn btn-primary" onclick="page('profs',document.querySelector('.nav-item:nth-child(1)'))">➕ Nouveau professeur</button>
+                <button class="btn btn-primary" onclick="page('eleves',null)" style="background:linear-gradient(135deg,var(--pink),#ff85c1)">➕ Nouvel élève</button>
+                <button class="btn btn-primary" onclick="page('edt',null)" style="background:linear-gradient(135deg,var(--blue),#7ec8ff)">📅 Gérer les EDT</button>
+                <button class="btn btn-primary" onclick="page('classes',null)" style="background:linear-gradient(135deg,var(--green),#3aab7e)">🏫 Gérer les classes</button>
+            </div>
+        </div>
+    </div>
+
+  
+    <div class="page" id="page-secretaires">
+        <div class="sec-header">
+            <div class="sec-icon" style="background:linear-gradient(135deg,var(--orange),#d48a2e)"><svg viewBox="0 0 24 24"><path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M12,18H8V16H12V18M16,14H8V12H16V14M13,9V3.5L18.5,9H13Z"/></svg></div>
+            <div><h2>Gestion du Secrétariat</h2><p>Créer et gérer les comptes du personnel administratif</p></div>
+            <button class="btn btn-primary" style="margin-left:auto;background:linear-gradient(135deg,var(--orange),#d48a2e)" onclick="openModal('modal-user','secretaire')"><svg viewBox="0 0 24 24"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"/></svg>Nouveau secrétaire</button>
+        </div>
+        <div class="tbl-wrap">
+            <div class="tbl-head tbl-users"><div>Nom</div><div>Username</div><div>Email</div><div>Créé le</div><div>Statut</div><div>Actions</div></div>
+            <div id="secretairesBody"></div>
+        </div>
+    </div>
+
+    <div class="page" id="page-profs">
+        <div class="sec-header">
+            <div class="sec-icon"><svg viewBox="0 0 24 24"><path d="M12 3L1 9L12 15L21 10.09V17H23V9M5 13.18V17.18L12 21L19 17.18V13.18L12 17L5 13.18Z"/></svg></div>
+            <div><h2>Gestion des Professeurs</h2><p>Créer, modifier ou désactiver des comptes professeurs</p></div>
+            <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap"><span class="wf-export" style="display:inline-flex;gap:8px"><button class="btn btn-ghost" onclick="WF.exportList('professeur','xlsx')">📤 Exporter Excel</button><button class="btn btn-ghost" onclick="WF.exportList('professeur','csv')">📤 CSV</button></span>
+                <button class="btn btn-ghost" onclick="openExcelModal('professeurs')">📥 Importer Excel</button>
+                <button class="btn btn-primary" onclick="openModal('modal-user','professeur')"><svg viewBox="0 0 24 24"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"/></svg>Nouveau prof</button>
+            </div>
+        </div>
+        <div class="tbl-wrap">
+            <div class="tbl-head tbl-users"><div>Nom</div><div>Username</div><div>Email</div><div>Créé le</div><div>Statut</div><div>Actions</div></div>
+            <div id="profsBody"></div>
+        </div>
+    </div>
+
+   
+    <div class="page" id="page-eleves">
+        <div class="sec-header">
+            <div class="sec-icon" style="background:linear-gradient(135deg,var(--pink),#ff85c1)"><svg viewBox="0 0 24 24"><path d="M16,13C15.71,13 15.38,13 15.03,13.05C16.19,13.89 17,15 17,16.5V19H23V16.5C23,14.17 18.33,13 16,13M8,13C5.67,13 1,14.17 1,16.5V19H15V16.5C15,14.17 10.33,13 8,13M8,11A3,3 0 0,0 11,8A3,3 0 0,0 8,5A3,3 0 0,0 5,8A3,3 0 0,0 8,11M16,11A3,3 0 0,0 19,8A3,3 0 0,0 16,5A3,3 0 0,0 13,8A3,3 0 0,0 16,11Z"/></svg></div>
+            <div><h2>Gestion des Élèves</h2><p>Inscrire et affecter des élèves aux classes</p></div>
+            <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap"><span class="wf-export" style="display:inline-flex;gap:8px"><button class="btn btn-ghost" onclick="WF.exportList('eleve','xlsx')">📤 Exporter Excel</button><button class="btn btn-ghost" onclick="WF.exportList('eleve','csv')">📤 CSV</button></span>
+                <button class="btn btn-ghost" onclick="openExcelModal('eleves')">📥 Importer Excel</button>
+                <button class="btn btn-primary" style="background:linear-gradient(135deg,var(--pink),#ff85c1)" onclick="openModal('modal-user','eleve')"><svg viewBox="0 0 24 24"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"/></svg>Nouvel élève</button>
+            </div>
+        </div>
+        <div style="margin-bottom:14px">
+            <select id="filtreClasse" onchange="loadEleves()" style="padding:8px 12px;background:var(--surface);border:1.5px solid var(--border);border-radius:9px;font-size:13px;color:var(--text)">
+                <option value="">Toutes les classes</option>
+            </select>
+        </div>
+        <div class="tbl-wrap">
+            <div class="tbl-head" style="grid-template-columns:2fr 1fr 1.5fr 1.5fr 0.8fr 0.8fr"><div>Élève</div><div>N° insc.</div><div>Classe</div><div>Username</div><div>Statut</div><div>Actions</div></div>
+            <div id="elevesBody"></div>
+        </div>
+    </div>
+
+  
+    <div class="page" id="page-classes">
+        <div class="sec-header">
+            <div class="sec-icon" style="background:linear-gradient(135deg,var(--green),#3aab7e)"><svg viewBox="0 0 24 24"><path d="M12,3L1,9L12,15L21,10.09V17H23V9M5,13.18V17.18L12,21L19,17.18V13.18L12,17L5,13.18Z"/></svg></div>
+            <div><h2>Gestion des Classes</h2><p>Créer et gérer les classes du lycée</p></div>
+            <button class="btn btn-primary" style="margin-left:auto;background:linear-gradient(135deg,var(--green),#3aab7e)" onclick="openModal('modal-classe')"><svg viewBox="0 0 24 24"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"/></svg>Nouvelle classe</button>
+        </div>
+        <div class="tbl-wrap">
+            <div class="tbl-head" style="grid-template-columns:2fr 1fr 1fr 1fr 0.8fr"><div>Classe</div><div>Niveau</div><div>Filière</div><div>Année</div><div>Actions</div></div>
+            <div id="classesBody"></div>
+        </div>
+    </div>
+
+   
+    <div class="page" id="page-edt">
+        <div class="sec-header">
+            <div class="sec-icon" style="background:linear-gradient(135deg,var(--blue),#7ec8ff)"><svg viewBox="0 0 24 24"><path d="M19,3H18V1H16V3H8V1H6V3H5C3.89,3 3,3.9 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5A2,2 0 0,0 19,3M19,19H5V8H19V19Z"/></svg></div>
+            <div><h2>Emplois du Temps</h2><p>Assigner des créneaux aux professeurs et classes</p></div>
+            <button class="btn btn-primary" style="margin-left:auto;background:linear-gradient(135deg,var(--blue),#7ec8ff)" onclick="openModal('modal-edt')"><svg viewBox="0 0 24 24"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"/></svg>Nouveau créneau</button>
+        </div>
+        <div style="margin-bottom:14px">
+            <select id="edtFiltreClasse" onchange="loadEdt()" style="padding:8px 12px;background:var(--surface);border:1.5px solid var(--border);border-radius:9px;font-size:13px;color:var(--text)">
+                <option value="">Choisir une classe…</option>
+            </select>
+        </div>
+        <div class="tbl-wrap">
+            <div class="tbl-head tbl-edt"><div>Jour</div><div>Horaire</div><div>Matière</div><div>Professeur</div><div>Salle</div><div>Actions</div></div>
+            <div id="edtBody"><div style="padding:20px;text-align:center;color:var(--text3);font-size:13px">Sélectionnez une classe pour afficher son EDT</div></div>
+        </div>
+    </div>
+
+  
+    
+<div class="page" id="page-matieres">
+    <div class="sec-header">
+        <div class="sec-icon" style="background:linear-gradient(135deg,var(--orange),#d48a2e)">
+            <svg viewBox="0 0 24 24"><path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"/></svg>
+        </div>
+        <div><h2>Gestion des Matières</h2><p>Ajouter les matières et leurs coefficients</p></div>
+        
+        <button class="btn btn-primary" style="margin-left:auto;background:linear-gradient(135deg,var(--orange),#d48a2e)" onclick="openModal('modal-matiere')">
+            <svg viewBox="0 0 24 24"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"/></svg>
+            Nouvelle matière
+        </button>
+    </div>
+    <div id="matieresBody"></div>
+</div>
+
+    <div class="page" id="page-validations"><div class="sec-header"><div class="sec-icon" style="font-size:20px;display:flex;align-items:center;justify-content:center">✅</div><div><h2>Validations en attente</h2><p>Enseignants proposés et emplois du temps soumis par le secrétariat</p></div><div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap"></div></div><div id="wfValProfs"></div><div id="wfValEdt"></div></div>
+
+    <div class="page" id="page-missions"><div class="sec-header"><div class="sec-icon" style="font-size:20px;display:flex;align-items:center;justify-content:center">📋</div><div><h2>Missions du secrétariat</h2><p>Générer des missions, suivre l'avancement et valider le travail prêt</p></div><div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap"></div></div><div class="wf-stats" id="wfMStats"></div>
+      <div class="wf-card"><h4>➕ Générer une mission pour le secrétariat</h4>
+        <div class="wf-grid" style="margin-top:8px">
+          <div style="grid-column:1/-1"><div class="wf-lbl">Titre</div><input type="text" id="wfmTitre" placeholder="Ex : Préparer les listes de classe 2026/2027"></div>
+          <div><div class="wf-lbl">Priorité</div><select id="wfmPrio"><option value="normale">Normale</option><option value="basse">Basse</option><option value="haute">Haute</option><option value="urgente">Urgente</option></select></div>
+          <div><div class="wf-lbl">Échéance</div><input type="date" id="wfmEch"></div>
+          <div><div class="wf-lbl">Fichier joint (optionnel)</div><input type="file" id="wfmFile" class="wf-in"></div>
+        </div>
+        <div class="wf-lbl">Description / consigne</div><textarea id="wfmDesc" placeholder="Détails du travail demandé…"></textarea>
+        <div style="margin-top:10px"><button class="btn btn-primary" onclick="WF.createMission()">Envoyer la mission</button></div>
+      </div><div style="margin:6px 0 12px"><select id="wfMFilter" class="wf-in" style="width:auto" onchange="WF.renderMissions()"><option value="">Toutes les missions</option><option value="pret">Prêtes à valider</option><option value="en_cours">En cours</option><option value="a_faire">À faire</option><option value="refuse">À reprendre</option><option value="valide">Validées</option></select></div><div id="wfMList"></div></div>
+
+    <div class="page" id="page-messagerie"><div class="sec-header"><div class="sec-icon" style="font-size:20px;display:flex;align-items:center;justify-content:center">💬</div><div><h2>Messagerie</h2><p>Échanges avec le secrétariat</p></div><div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap"></div></div>
+      <div class="wf-card" style="padding:0;overflow:hidden"><div class="wf-chat">
+        <div style="padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px"><b id="wfChatWith" style="font-size:13.5px">—</b><select id="wfContact" class="wf-in" style="width:auto;margin-left:auto;display:none" onchange="WF.openChat(this.value)"></select></div>
+        <div class="wf-msgs" id="wfMsgs"></div>
+        <div style="display:flex;gap:8px;padding:10px;border-top:1px solid var(--border)"><input class="wf-in" id="wfMsgInput" placeholder="Votre message…" onkeydown="if(event.key==='Enter')WF.sendMsg()"><button class="btn btn-primary" onclick="WF.sendMsg()">Envoyer</button></div>
+      </div></div></div>
+</main>
+
+
+<div class="modal-bg" id="modal-user">
+    <div class="modal">
+        <div class="modal-hdr">
+            <h3 id="modal-user-title">Nouveau Professeur</h3>
+            <div class="modal-close" onclick="closeModal('modal-user')">×</div>
+        </div>
+        <input type="hidden" id="user-id">
+        <input type="hidden" id="user-role-hidden">
+        <div class="form-row">
+            <div class="fg"><label>Nom</label><input id="u-nom" type="text" placeholder="Saïdi"></div>
+            <div class="fg"><label>Prénom</label><input id="u-prenom" type="text" placeholder="Nadia"></div>
+        </div>
+        <div class="form-row">
+            <div class="fg"><label>Nom d'utilisateur</label><input id="u-username" type="text" placeholder="saidi.nadia"></div>
+            
+            <div class="fg" id="row-password">
+                <label>Mot de passe</label>
+                <input id="u-password" type="password" placeholder="••••••••">
+            </div>
+         
+            <div class="fg" id="row-num-insc" style="display:none">
+                <label>N° Inscription</label>
+                <input id="u-num-insc" type="text" placeholder="2024-0001">
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="fg"><label>Email</label><input id="u-email" type="email" placeholder="prof@lycee.dz"></div>
+            <div class="fg"><label>Téléphone</label><input id="u-tel" type="text" placeholder="+213 6…"></div>
+        </div>
+       
+        <div class="form-row" id="u-classe-row" style="display:none">
+            <div class="fg"><label>Classe</label><select id="u-classe"><option value="">— Choisir —</option></select></div>
+            <div class="fg"><label>Date de naissance</label><input id="u-dob" type="date"></div>
+        </div>
+        
+        <div class="temp-pwd-box" id="tempPwdBox">
+            <p>🔑 Mot de passe temporaire à communiquer à l'élève :</p>
+            <div class="temp-pwd-val" id="tempPwdVal"></div>
+            <p style="margin-top:6px;font-size:11px;color:var(--red)">⚠️ Notez-le maintenant, il ne sera plus affiché !</p>
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-ghost" onclick="closeModal('modal-user')">Annuler</button>
+            <button class="btn btn-primary" id="btnSaveUser" onclick="saveUser()">Enregistrer</button>
+        </div>
+    </div>
+</div>
+
+
+<div class="modal-bg" id="modal-classe">
+    <div class="modal">
+        <div class="modal-hdr"><h3>Nouvelle Classe</h3><div class="modal-close" onclick="closeModal('modal-classe')">×</div></div>
+        <div class="form-row">
+            <div class="fg"><label>Nom</label><input id="c-nom" type="text" placeholder="Terminale S"></div>
+            <div class="fg"><label>Niveau</label><input id="c-niveau" type="text" placeholder="Terminale"></div>
+        </div>
+        <div class="form-row">
+            <div class="fg"><label>Filière</label><input id="c-filiere" type="text" placeholder="Scientifique"></div>
+            <div class="fg"><label>Année scolaire</label><input id="c-annee" type="text" value="2024/2025"></div>
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-ghost" onclick="closeModal('modal-classe')">Annuler</button>
+            <button class="btn btn-primary" onclick="saveClasse()">Créer</button>
+        </div>
+    </div>
+</div>
+
+
+<div class="modal-bg" id="modal-edt">
+    <div class="modal">
+        <div class="modal-hdr"><h3>Nouveau Créneau EDT</h3><div class="modal-close" onclick="closeModal('modal-edt')">×</div></div>
+        <div class="form-row">
+            <div class="fg"><label>Classe</label><select id="edt-classe"><option value="">— Classe —</option></select></div>
+            <div class="fg"><label>Professeur</label><select id="edt-prof"><option value="">— Professeur —</option></select></div>
+        </div>
+        <div class="form-row">
+            <div class="fg"><label>Matière</label><select id="edt-matiere"><option value="">— Matière —</option></select></div>
+            <div class="fg"><label>Salle</label><input id="edt-salle" type="text" placeholder="Salle 12"></div>
+        </div>
+        <div class="form-row-3">
+            <div class="fg"><label>Jour</label><select id="edt-jour"><option>Dimanche</option><option>Lundi</option><option>Mardi</option><option>Mercredi</option><option>Jeudi</option></select></div>
+            <div class="fg"><label>Début</label><input id="edt-debut" type="time" value="08:00"></div>
+            <div class="fg"><label>Fin</label><input id="edt-fin" type="time" value="10:00"></div>
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-ghost" onclick="closeModal('modal-edt')">Annuler</button>
+            <button class="btn btn-primary" onclick="saveEdt()">Ajouter</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-bg" id="modal-matiere">
+    <div class="modal">
+        <div class="modal-hdr">
+            <h3>➕ Nouvelle Matière</h3>
+            <div class="modal-close" onclick="closeModal('modal-matiere')">×</div>
+        </div>
+        <div class="form-row">
+            <div class="fg">
+                <label>Nom de la matière</label>
+                <input id="m-nom" type="text" placeholder="Mathématiques">
+            </div>
+            <div class="fg">
+                <label>Icône (emoji)</label>
+                <input id="m-icone" type="text" placeholder="📐" maxlength="4">
+            </div>
+        </div>
+        <div class="fg">
+            <label>Coefficient</label>
+            <input id="m-coefficient" type="number" min="1" max="10" placeholder="3">
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-ghost" onclick="closeModal('modal-matiere')">Annuler</button>
+            <button class="btn btn-primary" style="background:linear-gradient(135deg,var(--orange),#d48a2e)" onclick="saveMatiere()">Ajouter</button>
+        </div>
+    </div>
+</div>
+
+<div id="modal-logout" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(6px);z-index:999;align-items:center;justify-content:center;padding:20px;">
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:30px;width:100%;max-width:360px;text-align:center;position:relative;">
+        <div style="font-size:48px;margin-bottom:12px">🚪</div>
+        <h3 style="font-family:'Sora',sans-serif;font-size:17px;font-weight:800;margin-bottom:8px;color:var(--text)">Déconnexion</h3>
+        <p style="font-size:13px;color:var(--text3);margin-bottom:24px;line-height:1.6">Êtes-vous sûr de vouloir vous déconnecter ?</p>
+        <div style="display:flex;gap:10px;justify-content:center;">
+            <button class="btn btn-ghost" onclick="closeLogoutModal()" style="flex:1;padding:11px">Annuler</button>
+            <button class="btn btn-danger" onclick="confirmLogout()" style="flex:1;padding:11px;font-weight:700">🚪 Se déconnecter</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-bg" id="modal-excel">
+    <div class="modal" style="max-width:640px">
+        <div class="modal-hdr">
+            <h3 id="modal-excel-title">📥 Importation Excel</h3>
+            <div class="modal-close" onclick="closeModal('modal-excel')">×</div>
+        </div>
+        <p id="modal-excel-help" style="font-size:12.5px;color:var(--text3);margin-bottom:14px;line-height:1.5"></p>
+        <div style="display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap">
+            <button class="btn btn-ghost" onclick="downloadExcelTemplate()">📄 Télécharger modèle Excel (.xlsx)</button>
+            <input type="file" id="excel-file-input" accept=".xlsx,.xls,.csv" onchange="handleExcelFile(event)" style="font-size:12.5px;color:var(--text2)">
+        </div>
+        <div id="excel-default-classe-wrap" class="fg" style="display:none">
+            <label>Classe par défaut (si la colonne "classe" est vide dans le fichier)</label>
+            <select id="excel-default-classe"><option value="">— Aucune —</option></select>
+        </div>
+        <div id="excel-preview" style="max-height:220px;overflow:auto;border:1px solid var(--border);border-radius:10px;padding:10px;font-size:12px;color:var(--text2);display:none;margin-bottom:12px"></div>
+        <div class="modal-actions">
+            <button class="btn btn-ghost" onclick="closeModal('modal-excel')">Annuler</button>
+            <button class="btn btn-primary" id="btnConfirmExcel" onclick="submitExcelImport()" disabled>Importer les données</button>
+        </div>
+    </div>
+</div>
+
+<div class="wf-panel" id="wfPanel"></div>
+<div class="toast" id="toast"><span class="toast-msg" id="toastMsg">OK</span></div>
+
+<script src="dashboard.js"></script>
+<script src="workflow.js?v=2"></script>
+</body>
+</html>
